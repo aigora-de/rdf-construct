@@ -1,10 +1,13 @@
 """Tests for rdf-construct lint module."""
 
+import json
 from pathlib import Path
 import pytest
+from click.testing import CliRunner
 from rdflib import Graph, Namespace, RDF, RDFS, Literal
 from rdflib.namespace import OWL
 
+from rdf_construct.cli import cli
 from rdf_construct.lint import (
     Severity,
     LintIssue,
@@ -469,6 +472,21 @@ class TestLintResult:
         assert result.total_issues == 3
         assert result.has_errors
         assert result.has_warnings
+
+
+class TestLintCommand:
+    """Tests for the lint command."""
+
+    def test_json_output_parses(self):
+        """--format json writes only the JSON report to stdout (#201)."""
+        source = Path(__file__).parent.parent / "examples/lint/example_lint_problematic.ttl"
+        result = CliRunner().invoke(cli, ["lint", str(source), "--format", "json"])
+
+        assert result.exit_code == 1, result.output
+        data = json.loads(result.stdout)
+        assert [f["path"] for f in data["files"]] == [str(source)]
+        assert data["summary"]["errors"] > 0
+        assert "Scanning 1 file(s)..." in result.stderr
 
 
 if __name__ == "__main__":

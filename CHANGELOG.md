@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`lint --format json` writes its report** (#201). Every run crashed with a
+  `TypeError` and a traceback, whatever the input. Its stdout is now the JSON
+  alone: the `Scanning N file(s)...` line and the blank line after it go to
+  stderr, for text output too, so piped or redirected text output loses those
+  two lines.
+
 ## [0.7.0] - 2026-11-16
 
 **If you gate CI on `lint`'s exit code, it has changed.** Error findings now exit
