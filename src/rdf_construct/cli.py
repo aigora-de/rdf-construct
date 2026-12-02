@@ -1684,8 +1684,8 @@ def lint(
     # Create engine and run
     engine = LintEngine(lint_config)
 
-    click.echo(f"Scanning {len(sources)} file(s)...")
-    click.echo()
+    click.echo(f"Scanning {len(sources)} file(s)...", err=True)
+    click.echo(err=True)
 
     # An external_namespaces CURIE a file does not bind is refused before any finding is shown
     try:
@@ -1694,8 +1694,10 @@ def lint(
         raise Refusal(str(e)) from e
 
     # Format and output results
-    use_colour = not no_colour and output_format == "text"
-    formatter = get_lint_formatter(output_format, use_colour=use_colour)
+    if output_format == "text":
+        formatter = get_lint_formatter(output_format, use_colour=not no_colour)
+    else:
+        formatter = get_lint_formatter(output_format)
 
     output = formatter.format_summary(summary)
     click.echo(output)

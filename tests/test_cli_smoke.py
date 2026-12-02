@@ -321,9 +321,7 @@ THREE_STATES = [
         Row("lint", "findings", ("lint", str(EXAMPLES / "lint" / "example_lint_problematic.ttl")))
     ),
     _row(Row("lint", "refused", ("lint", "-c", MALFORMED_YAML, ANIMAL))),
-    _row(
-        Row("lint", "clean", ("lint", "--format", "json", CLEAN_LINT)), xfail="#201", label="json"
-    ),
+    _row(Row("lint", "clean", ("lint", "--format", "json", CLEAN_LINT)), label="json"),
     _row(Row("lint", "clean", ("lint", "--list-rules")), label="list-rules"),
     _row(Row("lint", "clean", ("lint", "--init")), label="init"),
     _row(Row("diff", "clean", ("diff", ANIMAL, ANIMAL))),

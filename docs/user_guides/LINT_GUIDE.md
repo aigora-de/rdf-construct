@@ -474,9 +474,8 @@ rdf-construct lint ontology.ttl --no-colour | tee results.txt
 
 ### JSON Output
 
-Machine-readable output for CI integration. **`--format json` currently crashes**
-([#201](https://github.com/aigora-de/rdf-construct/issues/201)); the shape below is what it will
-write once that is fixed:
+Machine-readable output for CI integration. The `Scanning N file(s)...` line goes to stderr, so
+stdout holds only the JSON:
 
 ```bash
 rdf-construct lint ontology.ttl --format json
