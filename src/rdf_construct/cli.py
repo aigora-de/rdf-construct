@@ -920,7 +920,8 @@ def _check_order_sections(ordering_config: OrderingConfig, profile_names: list[s
     before it parses the source or writes anything: a refusal found while generating the
     second profile would leave the first one's file behind (#242). Sections are walked as
     ``order`` walks them, and a missing ``sort:`` key means the default, ``qname_alpha``;
-    an explicit empty value does not.
+    an explicit empty value does not. Each non-header section with non-empty settings must be a
+    mapping, and ``select:`` must be a string.
 
     Args:
         ordering_config: The loaded ordering configuration
@@ -937,10 +938,20 @@ def _check_order_sections(ordering_config: OrderingConfig, profile_names: list[s
             sec_name, sec_cfg = next(iter(sec.items()))
             if sec_name == "header":
                 continue
-            cfg: dict[str, Any] = sec_cfg or {}
             where = f"profile '{prof_name}', section '{sec_name}'"
+            if sec_cfg and not isinstance(sec_cfg, dict):
+                problems.append(
+                    f"{where}: expected a mapping such as {{sort: topological}}"
+                    f" or an empty value, got {sec_cfg!r}"
+                )
+                continue
+            cfg: dict[str, Any] = sec_cfg or {}
             select_key: Any = cfg.get("select", sec_name)  # a YAML value, not yet checked
-            if not is_known_selector(select_key, ordering_config.selectors):
+            if not isinstance(select_key, str):
+                problems.append(
+                    f"{where}: select: expected a string such as 'classes', got {select_key!r}"
+                )
+            elif not is_known_selector(select_key, ordering_config.selectors):
                 problems.append(
                     f"{where}: {unknown_selector_error(select_key, ordering_config.selectors)}"
                 )

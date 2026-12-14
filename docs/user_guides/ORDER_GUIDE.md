@@ -174,6 +174,11 @@ The section's *name* is free text and appears nowhere in the output — it is a 
 default value of `select`. Writing `- classes: {sort: alpha}` and `- classes: {select: classes,
 sort: alpha}` are the same thing.
 
+Give the section a mapping of settings, or leave it empty (`- classes:` or `- classes: {}`)
+to use the defaults. For example, write `- classes: {sort: topological}`. A bare sort mode
+such as `- classes: topological` or a non-string `select:` value (such as a list) stops the
+run at exit 2 before any profile is written.
+
 ## Selectors
 
 **This is the part of the configuration most likely to mislead you.**
