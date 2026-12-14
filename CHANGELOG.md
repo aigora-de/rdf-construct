@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `order` now names the profile and section when a non-empty section's settings
+  are not a mapping, or when `select:` is not a string (#454).
+  These errors are reported together at exit 2 before any profile is written.
+  A bare `- classes:` and `- classes: {}` still use the defaults.
+
 ## [0.7.0] - 2026-11-16
 
 **If you gate CI on `lint`'s exit code, it has changed.** Error findings now exit

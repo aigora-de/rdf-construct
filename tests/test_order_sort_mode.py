@@ -118,6 +118,38 @@ def test_a_later_bad_profile_stops_the_earlier_one_being_written(tmp_path: Path,
     assert not out.exists()
 
 
+@pytest.mark.parametrize(
+    ("settings", "problem"),
+    [
+        ("topological", "expected a mapping"),
+        ("[topological]", "expected a mapping"),
+        ("{select: [classes]}", "select: expected a string"),
+        ("{select: {name: classes}}", "select: expected a string"),
+        ("{select: null}", "select: expected a string"),
+    ],
+)
+def test_invalid_section_settings_are_refused_before_writing(
+    tmp_path: Path, settings: str, problem: str
+) -> None:
+    """A malformed section in a later profile must not reach the traceback handler (#454)."""
+    bad = f"  b_bad:\n    sections:\n      - classes: {settings}\n"
+    result, out = _run(tmp_path, GOOD + bad)
+
+    assert result.exit_code == 2, result.output
+    assert "Nothing was written" in result.output
+    assert f"profile 'b_bad', section 'classes': {problem}" in result.output
+    assert "Traceback" not in result.output
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("section", ["classes:", "classes: {}"])
+def test_empty_section_uses_its_name_and_default_sort(tmp_path: Path, section: str) -> None:
+    result, out = _run(tmp_path, f"  p:\n    sections:\n      - {section}\n")
+
+    assert result.exit_code == 0, result.output
+    assert _class_order(out) == sorted(HIERARCHY)
+
+
 def test_every_problem_is_reported_at_once(tmp_path: Path):
     bad = (
         "  b_bad:\n    sections:\n"
