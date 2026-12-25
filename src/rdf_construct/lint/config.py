@@ -11,6 +11,7 @@ from typing import Any
 
 import yaml
 
+from rdf_construct.core.yaml_loader import safe_load
 from rdf_construct.lint.engine import LintConfig, check_rule_ids
 from rdf_construct.lint.rules import Severity, list_rules
 
@@ -59,7 +60,7 @@ def load_lint_config(config_path: Path) -> LintConfig:
 
     with open(config_path, "r", encoding="utf-8") as f:
         try:
-            data = yaml.safe_load(f)
+            data = safe_load(f)
         except yaml.YAMLError as e:
             raise ValueError(f"Invalid YAML in config file: {e}")
 

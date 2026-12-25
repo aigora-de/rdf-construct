@@ -7,9 +7,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
-import yaml
-
 from rdf_construct.core.names import normalise_names
+from rdf_construct.core.yaml_loader import safe_load
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -153,7 +152,7 @@ class DocsConfig:
             raise FileNotFoundError(f"Configuration file not found: {path}")
 
         with open(path) as f:
-            data = yaml.safe_load(f)
+            data = safe_load(f)
 
         if not isinstance(data, dict):
             raise ValueError(f"Invalid configuration file: {path}")

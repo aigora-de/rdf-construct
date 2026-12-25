@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A duplicate key in any YAML config or translation file is refused** (#466).
+  `yaml.safe_load` kept the last value in silence, so a repeated rename or
+  profile name disappeared at exit 0. Every reader now loads through one loader
+  in `core/yaml_loader.py` that raises, naming the key and both line numbers,
+  and the command refuses at exit 2 with nothing written.
+
 ## [0.7.0] - 2026-11-16
 
 **If you gate CI on `lint`'s exit code, it has changed.** Error findings now exit

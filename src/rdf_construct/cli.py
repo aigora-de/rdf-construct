@@ -53,6 +53,7 @@ from rdf_construct.core.formats import (
     normalise_format,
 )
 from rdf_construct.core.literal_forms import preserve_literal_forms
+from rdf_construct.core.yaml_loader import DuplicateKeyError, safe_load
 from rdf_construct.core.utils import parse_failure_message
 from rdf_construct.core.outdir import OUTPUT_MARKER, foreign_entries, mark_output_dir, read_marker
 from rdf_construct.core.output_paths import (
@@ -995,7 +996,10 @@ def order(source: Path, config: Path, profile: tuple[str, ...], outdir: Path, ov
         rdf-construct order ontology.ttl order.yml -o output/
     """
     # Load configuration
-    ordering_config = OrderingConfig(config)
+    try:
+        ordering_config = OrderingConfig(config)
+    except DuplicateKeyError as e:
+        raise Refusal(f"Could not load config {config}: {e}") from e
 
     # Determine which profiles to generate
     if profile:
@@ -1190,7 +1194,10 @@ def profiles(config: Path):
 
     CONFIG: YAML configuration file to inspect
     """
-    ordering_config = OrderingConfig(config)
+    try:
+        ordering_config = OrderingConfig(config)
+    except DuplicateKeyError as e:
+        raise Refusal(f"Could not load config {config}: {e}") from e
 
     click.secho("Available profiles:", fg="cyan", bold=True)
     click.echo()
@@ -1311,7 +1318,10 @@ def uml(
     # Load style if provided
     style_scheme = None
     if style_config and style:
-        style_cfg = load_style_config(style_config)
+        try:
+            style_cfg = load_style_config(style_config)
+        except DuplicateKeyError as e:
+            raise Refusal(f"Could not load config {style_config}: {e}") from e
         try:
             style_scheme = style_cfg.get_scheme(style)
             click.echo(f"Using style: {style}")
@@ -1324,7 +1334,10 @@ def uml(
     # Load layout if provided
     layout_cfg = None
     if layout_config and layout:
-        layout_mgr = load_layout_config(layout_config)
+        try:
+            layout_mgr = load_layout_config(layout_config)
+        except DuplicateKeyError as e:
+            raise Refusal(f"Could not load config {layout_config}: {e}") from e
         try:
             layout_cfg = layout_mgr.get_layout(layout)
             click.echo(f"Using layout: {layout}")
@@ -1341,7 +1354,10 @@ def uml(
         click.echo("Using rendering mode: default")
 
     # Load UML configuration
-    uml_config = load_uml_config(config)
+    try:
+        uml_config = load_uml_config(config)
+    except DuplicateKeyError as e:
+        raise Refusal(f"Could not load config {config}: {e}") from e
 
     # Determine which contexts to generate
     if context:
@@ -1432,7 +1448,10 @@ def contexts(config: Path):
 
     CONFIG: YAML configuration file to inspect
     """
-    uml_config = load_uml_config(config)
+    try:
+        uml_config = load_uml_config(config)
+    except DuplicateKeyError as e:
+        raise Refusal(f"Could not load config {config}: {e}") from e
 
     click.secho("Available UML contexts:", fg="cyan", bold=True)
     click.echo()
@@ -2139,7 +2158,7 @@ def docs(
     # record of which keys it was given, so read the key from the file itself.
     config_named_output = False
     if config:
-        config_data = yaml.safe_load(config.read_text())
+        config_data = safe_load(config.read_text())
         config_named_output = isinstance(config_data, dict) and "output_dir" in config_data
     check_default_output_dir(
         doc_config.output_dir, "output", "docs", overwrite=overwrite, named=config_named_output
@@ -5579,6 +5598,8 @@ def _check_translation_destination(path: Path, overwrite: bool) -> str | None:
         )
     except LanguageTagError as e:
         reason = str(e)
+    except DuplicateKeyError as e:
+        reason = str(e)
     except yaml.YAMLError:
         reason = "it is not valid YAML"
     except UnicodeDecodeError:
@@ -5704,7 +5725,7 @@ def localise_extract(
 
         try:
             config = load_localise_config(config_file)
-        except LocaliseConfigError as e:
+        except (LocaliseConfigError, DuplicateKeyError) as e:
             raise Refusal(f"{config_file}: {e}") from e
         extract_config = config.extract
         extract_config.target_language = target_language
@@ -5858,7 +5879,7 @@ def localise_merge(
     for path in translations:
         try:
             trans_files.append(TranslationFile.from_yaml(path))
-        except (LanguageTagError, TranslationFileError) as e:
+        except (LanguageTagError, TranslationFileError, DuplicateKeyError) as e:
             # Nothing is written: a file without a usable target tag would merge untagged (#159),
             # and a value read as the wrong type would merge text nobody typed (#408)
             raise Refusal(f"{path}: {e}") from e

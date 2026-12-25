@@ -3,9 +3,8 @@
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from .predicate_order import PredicateOrderConfig
+from .yaml_loader import safe_load
 
 #: Policies for subjects that no section of a profile claims.
 #:
@@ -88,7 +87,7 @@ class OrderingConfig:
             yaml_path: Path to YAML configuration file
         """
         yaml_path = Path(yaml_path)
-        self.config = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
+        self.config = safe_load(yaml_path.read_text(encoding="utf-8"))
 
         self.defaults = self.config.get("defaults", {}) or {}
         self.selectors = self.config.get("selectors", {}) or {}
@@ -250,4 +249,4 @@ def load_yaml(path: Path | str) -> dict[str, Any]:
         Parsed YAML content as dictionary
     """
     path = Path(path)
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
+    return safe_load(path.read_text(encoding="utf-8"))

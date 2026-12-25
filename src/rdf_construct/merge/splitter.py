@@ -29,6 +29,7 @@ from rdf_construct.core.provenance import WAS_DERIVED_FROM, derivation_targets, 
 from rdf_construct.core.serialiser import bnode_closure
 from rdf_construct.core.utils import CurieError, claiming_namespace, in_namespace, resolve_curie
 from rdf_construct.core.vocab import ALL_PROPERTY_TYPES, CLASS_TYPES
+from rdf_construct.core.yaml_loader import safe_load
 
 
 def select_classes(graph: Graph) -> set[URIRef]:
@@ -247,7 +248,7 @@ class SplitConfig:
             raise FileNotFoundError(f"Config file not found: {path}")
 
         with open(path) as f:
-            data = yaml.safe_load(f)
+            data = safe_load(f)
 
         return cls.from_dict(data, config_dir=path.parent)
 

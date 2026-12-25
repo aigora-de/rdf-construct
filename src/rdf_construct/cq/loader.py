@@ -9,9 +9,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import yaml
 from rdflib import Graph
 
+from rdf_construct.core.yaml_loader import safe_load
 from rdf_construct.cq.expectations import Expectation, parse_expectation
 
 #: Keys a test file may carry at its top level (#148)
@@ -144,7 +144,7 @@ def load_test_suite(path: Path, base_dir: Path | None = None) -> CQTestSuite:
         base_dir = path.parent
 
     with open(path, "r", encoding="utf-8") as f:
-        config = yaml.safe_load(f)
+        config = safe_load(f)
 
     if config is None:
         raise ValueError(f"Empty test suite file: {path}")

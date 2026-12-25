@@ -22,6 +22,7 @@ from .profile import (
     OrderingProfile,
     load_yaml,
 )
+from .yaml_loader import DuplicateKeyError, UniqueKeyLoader, safe_load
 from .selector import (
     BUILTIN_SELECTOR_KEYS,
     UnknownSelectorError,
@@ -116,6 +117,10 @@ __all__ = [
     "UNCLAIMED_POLICIES",
     "DEFAULT_UNCLAIMED_POLICY",
     "HEADER_SECTION",
+    # YAML loader
+    "DuplicateKeyError",
+    "UniqueKeyLoader",
+    "safe_load",
     # Selector
     "select_subjects",
     "is_known_selector",

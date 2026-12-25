@@ -12,10 +12,10 @@ from enum import Enum, auto
 from pathlib import Path
 from typing import Any, Literal
 
-import yaml
 from rdflib import Graph, URIRef
 
 from rdf_construct.core.utils import CurieError, rebase_by_rules, resolve_curie
+from rdf_construct.core.yaml_loader import safe_load
 
 
 class AmbiguousCurieError(ValueError):
@@ -333,7 +333,7 @@ class RefactorConfig:
             raise FileNotFoundError(f"Config file not found: {path}")
 
         with open(path) as f:
-            data = yaml.safe_load(f)
+            data = safe_load(f)
 
         return cls.from_dict(data)
 
