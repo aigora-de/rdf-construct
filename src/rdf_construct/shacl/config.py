@@ -5,7 +5,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-import yaml
+from rdf_construct.core.yaml_loader import safe_load
 
 
 class StrictnessLevel(Enum):
@@ -92,7 +92,7 @@ class ShaclConfig:
             ValueError: If configuration is invalid.
         """
         with open(path) as f:
-            data = yaml.safe_load(f) or {}
+            data = safe_load(f) or {}
 
         return cls.from_dict(data)
 

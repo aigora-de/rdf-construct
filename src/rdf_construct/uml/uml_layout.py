@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, Optional
 
-import yaml
+from rdf_construct.core.yaml_loader import safe_load
 
 
 LayoutDirection = Literal[
@@ -342,7 +342,7 @@ class LayoutConfigManager:
             yaml_path: Path to YAML layout configuration file
         """
         yaml_path = Path(yaml_path)
-        self.config = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
+        self.config = safe_load(yaml_path.read_text(encoding="utf-8"))
 
         self.defaults = self.config.get("defaults", {}) or {}
 

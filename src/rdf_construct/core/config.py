@@ -9,8 +9,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
-import yaml
 from rdflib import Graph, Namespace, URIRef
+
+from .yaml_loader import safe_load
 
 
 @dataclass
@@ -63,7 +64,7 @@ def load_yaml(path: Path) -> dict:
         FileNotFoundError: If the file doesn't exist
         yaml.YAMLError: If the file is not valid YAML
     """
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
+    return safe_load(path.read_text(encoding="utf-8"))
 
 
 def load_ordering_spec(path: Path) -> OrderingSpec:

@@ -9,9 +9,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from rdf_construct import __version__
+from rdf_construct.core.yaml_loader import safe_load
 from rdf_construct.puml2rdf.converter import ConversionConfig
 from rdf_construct.puml2rdf.datatypes import DatatypeMap, parse_datatype_value
 from rdf_construct.puml2rdf.model import NamespaceMapping
@@ -115,7 +114,7 @@ def load_import_config(path: Path) -> PumlImportConfig:
         raise FileNotFoundError(f"Configuration file not found: {path}")
 
     with open(path, "r", encoding="utf-8") as f:
-        data = yaml.safe_load(f)
+        data = safe_load(f)
 
     if not isinstance(data, dict):
         raise ValueError("Configuration must be a YAML dictionary")

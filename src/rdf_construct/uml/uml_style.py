@@ -9,9 +9,10 @@ Added instance-specific styling based on rdf:type hierarchy.
 from pathlib import Path
 from typing import Any, Optional
 
-import yaml
 from rdflib import Graph, URIRef, RDF, RDFS
 from rdflib.namespace import OWL
+
+from rdf_construct.core.yaml_loader import safe_load
 
 
 class ColorPalette:
@@ -562,7 +563,7 @@ class StyleConfig:
             yaml_path: Path to YAML style configuration file
         """
         yaml_path = Path(yaml_path)
-        self.config = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
+        self.config = safe_load(yaml_path.read_text(encoding="utf-8"))
 
         self.defaults = self.config.get("defaults", {}) or {}
 

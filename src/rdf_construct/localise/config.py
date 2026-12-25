@@ -18,6 +18,7 @@ from rdflib import URIRef
 
 from rdf_construct.core.language_tags import LanguageTagError, check_tag
 from rdf_construct.core.utils import CurieError
+from rdf_construct.core.yaml_loader import safe_load
 from rdf_construct.localise.properties import FILE_PREFIXES, resolve_property
 
 # A translation file names this many unreadable values before summarising the rest
@@ -493,7 +494,7 @@ class TranslationFile:
             raise FileNotFoundError(f"Translation file not found: {path}")
 
         with open(path, encoding="utf-8") as f:
-            data = yaml.safe_load(f)
+            data = safe_load(f)
 
         if data is None:
             raise TranslationFileError(
@@ -659,7 +660,7 @@ class LocaliseConfig:
             raise FileNotFoundError(f"Config file not found: {path}")
 
         with open(path, encoding="utf-8") as f:
-            data = yaml.safe_load(f)
+            data = safe_load(f)
 
         if data is None:
             raise LocaliseConfigError("the file is empty")
