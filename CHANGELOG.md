@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `describe` now gives the total and the number shown when it shortens lists of OWL constructs,
+  DL violations, namespaces or cycle members in text and Markdown output
+  ([#213](https://github.com/aigora-de/rdf-construct/issues/213)).
+
 ## [0.7.0] - 2026-11-16
 
 **If you gate CI on `lint`'s exit code, it has changed.** Error findings now exit

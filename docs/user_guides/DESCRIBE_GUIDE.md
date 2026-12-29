@@ -157,6 +157,11 @@ Coverage percentages help assess documentation quality.
 
 ## Output Formats
 
+Text and Markdown shorten long lists of constructs, namespaces and cycle members.
+Text also shortens lists of DL violations and unimported external namespaces.
+For example, `DL Violations: 6 (showing 3)` means the report lists three of the
+six findings. Use `--format json` for the full lists.
+
 ### Text (default)
 
 Coloured, human-readable output for terminals:

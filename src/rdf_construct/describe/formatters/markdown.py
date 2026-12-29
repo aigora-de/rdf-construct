@@ -3,11 +3,12 @@
 Produces GitHub/GitLab compatible Markdown for documentation.
 """
 
+from rdf_construct.describe.formatters._preview import preview
 from rdf_construct.describe.models import (
+    ImportStatus,
+    NamespaceCategory,
     OntologyDescription,
     OntologyProfile,
-    NamespaceCategory,
-    ImportStatus,
 )
 
 
@@ -98,12 +99,11 @@ def format_markdown(description: OntologyDescription) -> str:
     lines.append("")
 
     if p.owl_constructs_found:
-        lines.append("**OWL Constructs:**")
+        constructs, count = preview(p.owl_constructs_found, 10)
+        lines.append(f"**OWL Constructs:**{count}")
         lines.append("")
-        for construct in p.owl_constructs_found[:10]:
+        for construct in constructs:
             lines.append(f"- {construct}")
-        if len(p.owl_constructs_found) > 10:
-            lines.append(f"- *...and {len(p.owl_constructs_found) - 10} more*")
         lines.append("")
 
     if p.violating_constructs:
@@ -133,12 +133,12 @@ def format_markdown(description: OntologyDescription) -> str:
 
     # Top namespaces table
     if ns.namespaces:
-        lines.append("### Top Namespaces by Usage")
+        top_ns, count = preview(sorted(ns.namespaces, key=lambda x: -x.usage_count), 10)
+        lines.append("### Top Namespaces by Usage" + (f":{count}" if count else ""))
         lines.append("")
         lines.append("| Prefix | Namespace | Usage | Category |")
         lines.append("|--------|-----------|-------|----------|")
 
-        top_ns = sorted(ns.namespaces, key=lambda x: -x.usage_count)[:10]
         for nsi in top_ns:
             prefix = f"`{nsi.prefix}:`" if nsi.prefix else "-"
             category = {
@@ -196,8 +196,9 @@ def format_markdown(description: OntologyDescription) -> str:
 
     if h.has_cycles:
         lines.append("")
-        lines.append("⚠️ **Cycles detected in hierarchy:**")
-        for member in h.cycle_members[:5]:
+        members, count = preview(h.cycle_members, 5)
+        lines.append(f"⚠️ **Cycles detected in hierarchy:**{count}")
+        for member in members:
             lines.append(f"- `{member}`")
 
     lines.append("")
