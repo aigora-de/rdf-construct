@@ -222,6 +222,7 @@ Nothing changed in v0.7.0.
 |---|---|---|
 | [#286](https://github.com/aigora-de/rdf-construct/issues/286) | A refusal exits **2** instead of 1: an unknown `-c/--context`, `-s/--style` or `-l/--layout`. The list of accepted names now goes to stderr. | If a script tests for exit 1 to catch a rejected invocation, test for 2. |
 | [#261](https://github.com/aigora-de/rdf-construct/issues/261) | Without `-o`, the default directory `diagrams/` is refused at exit **2** when it holds files `uml` did not write, before the source is parsed or anything is written. New `--overwrite` writes there anyway. Every run that writes leaves a `.rdf-construct` marker in its directory, so later runs proceed. | If `diagrams/` holds only output from an earlier run, run once with `--overwrite`. Otherwise pass `-o`. |
+| [#456](https://github.com/aigora-de/rdf-construct/issues/456) | In v0.8.0, context CURIEs in `uml` use the source's own prefixes plus `rdf`, `rdfs`, `owl`, `xsd` and `xml`. Previously, rdflib's default bindings could take precedence: `root_classes: [org:Person]` drew W3C's term instead of the source's class and hierarchy. | Regenerate affected diagrams. Declare any non-core prefix used by the context in the source, rather than relying on rdflib's default table. |
 
 ## `contexts`
 

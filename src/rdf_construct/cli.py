@@ -1367,7 +1367,8 @@ def uml(
     # Parse source RDF files into a single graph
     # The first source is considered the "primary" (used for output naming)
     primary_source = sources[0]
-    graph = Graph()
+    # Let source prefixes, rather than rdflib defaults, resolve context CURIEs (#456).
+    graph = Graph(bind_namespaces="core")
 
     for source in sources:
         click.echo(f"Loading {source}...")
