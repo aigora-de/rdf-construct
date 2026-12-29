@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `uml` resolves context CURIEs against prefixes declared by the source, not
+  rdflib's default vocabulary bindings. An ontology's own `org:Person` now
+  selects that class and its descendants ([#456](https://github.com/aigora-de/rdf-construct/issues/456)).
+
 ## [0.7.0] - 2026-11-16
 
 **If you gate CI on `lint`'s exit code, it has changed.** Error findings now exit
