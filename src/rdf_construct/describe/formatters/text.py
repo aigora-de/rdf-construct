@@ -3,11 +3,12 @@
 Produces human-readable terminal output with optional colour.
 """
 
+from rdf_construct.describe.formatters._preview import preview
 from rdf_construct.describe.models import (
+    ImportStatus,
+    NamespaceCategory,
     OntologyDescription,
     OntologyProfile,
-    NamespaceCategory,
-    ImportStatus,
 )
 
 
@@ -96,14 +97,10 @@ def format_text(
     lines.append(f"  {_dim('(' + p.reasoning_guidance + ')', use_colour)}")
 
     if p.owl_constructs_found:
-        lines.append(f"  Constructs: {', '.join(p.owl_constructs_found[:5])}")
-        if len(p.owl_constructs_found) > 5:
-            lines.append(f"              ...and {len(p.owl_constructs_found) - 5} more")
+        lines.append(_inline_list("Constructs:", p.owl_constructs_found, 5))
 
     if p.violating_constructs:
-        lines.append(
-            f"  {_warn('DL Violations:', use_colour)} {', '.join(p.violating_constructs[:3])}"
-        )
+        lines.append(_inline_list(_warn("DL Violations:", use_colour), p.violating_constructs, 3))
 
     lines.append("")
 
@@ -123,7 +120,9 @@ def format_text(
     )
 
     # Show top namespaces by usage
-    top_ns = sorted(ns.namespaces, key=lambda x: -x.usage_count)[:5]
+    top_ns, count = preview(sorted(ns.namespaces, key=lambda x: -x.usage_count), 5)
+    if count:
+        lines.append(f"  Top namespaces by usage:{count}")
     for nsi in top_ns:
         prefix = f"{nsi.prefix}:" if nsi.prefix else ""
         cat_label = {
@@ -135,11 +134,10 @@ def format_text(
 
     if ns.unimported_external:
         lines.append("")
-        lines.append(f"  {_warn('Unimported external:', use_colour)}")
-        for uri in ns.unimported_external[:3]:
+        external, count = preview(ns.unimported_external, 3)
+        lines.append(f"  {_warn('Unimported external:', use_colour)}{count}")
+        for uri in external:
             lines.append(f"    - {uri}")
-        if len(ns.unimported_external) > 3:
-            lines.append(f"    ...and {len(ns.unimported_external) - 3} more")
 
     lines.append("")
 
@@ -181,7 +179,7 @@ def format_text(
     lines.append(f"  Orphan classes: {h.orphan_count}")
 
     if h.has_cycles:
-        lines.append(f"  {_warn('Cycles detected:', use_colour)} {', '.join(h.cycle_members[:3])}")
+        lines.append(_inline_list(_warn("Cycles detected:", use_colour), h.cycle_members, 3))
 
     lines.append("")
 
@@ -219,6 +217,13 @@ def format_text(
     lines.append("")
 
     return "\n".join(lines)
+
+
+def _inline_list(label: str, items: list[str], limit: int) -> str:
+    """Keep short lists inline and put samples below their counts."""
+    shown, count = preview(items, limit)
+    separator = "\n    " if count else " "
+    return f"  {label}{count}{separator}{', '.join(shown)}"
 
 
 def _header(text: str, use_colour: bool) -> str:

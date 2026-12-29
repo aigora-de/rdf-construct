@@ -339,6 +339,7 @@ Nothing changed in v0.7.0.
 
 | Issue | What changed | What to do |
 |---|---|---|
+| [#213](https://github.com/aigora-de/rdf-construct/issues/213) | From the next patch, text and Markdown show the total and the sample size when shortening lists of constructs, violations, namespaces or cycle members. | Use `--format json` for the full lists. The JSON fields are unchanged. |
 | [#412](https://github.com/aigora-de/rdf-construct/issues/412) | `-o` naming the input is refused at exit **2** with nothing written. It used to replace the ontology with its description at exit 0. See [Outputs that name an input](#outputs-that-name-an-input). | Choose another path. |
 | [#220](https://github.com/aigora-de/rdf-construct/issues/220) | **Deprecated, not breaking.** `--reasoning` is still accepted and prints one warning on stderr; the exit code is unchanged. Text and Markdown no longer print its "Reasoning Analysis" section, which never ran a reasoner. The JSON `reasoning` key is unchanged until v0.8.0 removes it ([#299](https://github.com/aigora-de/rdf-construct/issues/299)); its `entailment_regime` is a coarser name for the detected profile (`owl-dl` for both DL profiles), not an entailment regime. In Python, `describe_file()` and `describe_ontology()` emit a `DeprecationWarning` when given `include_reasoning=True`. | Drop `--reasoning` and `include_reasoning`. Read the profile from the Profile section, or `profile.profile` in the JSON. |
 
