@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `localise merge` and `localise extract -c` now name the file and byte offset of invalid
+  UTF-8 in translation or configuration YAML and explain how to save it. Both still exit 2
+  without writing a file ([#431](https://github.com/aigora-de/rdf-construct/issues/431)).
+
 ## [0.7.0] - 2026-11-16
 
 **If you gate CI on `lint`'s exit code, it has changed.** Error findings now exit

@@ -240,6 +240,15 @@ ENTITY_5 = "t.yml: entity 5 (http://example.org/heritage#Listing)"
 
 
 class TestTranslationFileTypes:
+    def test_non_utf8_translation_reports_the_file_offset(self, tmp_path: Path) -> None:
+        """A decode error beyond the first buffer must name the byte in the file (#431)."""
+        path = tmp_path / "de.yml"
+        prefix = b"# " + b"x" * 9000 + b"\ntranslation: Geb"
+        path.write_bytes(prefix + b"\xe4ude\n")
+        result = refused(tmp_path, "localise", "merge", COVERAGE, path, "-o", tmp_path / "l.ttl")
+        assert f"de.yml: invalid UTF-8 at byte {len(prefix)}" in result.output
+        assert "save the file as UTF-8" in result.output
+
     def test_the_unedited_file_merges_listing(self, tmp_path: Path) -> None:
         out = tmp_path / "l.ttl"
         result = run("localise", "merge", COVERAGE, FINISHED, "-o", out)
@@ -402,6 +411,17 @@ class TestTranslationFileTypes:
 
 
 class TestConfigTypes:
+    def test_non_utf8_config_is_refused(self, tmp_path: Path) -> None:
+        """Even a comment must decode before extraction starts (#431)."""
+        config = tmp_path / "cfg.yml"
+        config.write_bytes(b"# \xdcbersetzung\nlocalise: {}\n")
+        out = tmp_path / "de.yml"
+        result = refused(
+            tmp_path, "localise", "extract", COVERAGE, "-l", "de", "-c", config, "-o", out
+        )
+        assert "cfg.yml: invalid UTF-8 at byte 2" in result.output
+        assert "save the file as UTF-8" in result.output
+
     def test_a_scalar_properties_is_refused(self, tmp_path: Path) -> None:
         config = FIXTURES / "localise_properties_scalar.yml"
         out = tmp_path / "de.yml"
