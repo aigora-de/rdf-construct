@@ -11,10 +11,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 import yaml
-from rdflib import URIRef
 
 from rdf_construct.core.language_tags import LanguageTagError, check_tag
 from rdf_construct.core.utils import CurieError
@@ -25,7 +24,7 @@ MAX_PROBLEMS_SHOWN = 10
 
 
 class TranslationFileError(ValueError):
-    """A translation file is valid YAML that holds a value of the wrong type or shape (#408).
+    """A translation file is not UTF-8 or holds a value of the wrong type or shape.
 
     YAML reads ordinary text as other things: an unquoted ``Yes`` is a boolean, ``0123`` is the
     number 83 and an empty field is ``null``. Nothing in such a file is merged, so the message
@@ -51,7 +50,15 @@ class TranslationFileError(ValueError):
 
 
 class LocaliseConfigError(ValueError):
-    """A localise configuration file holds a value of the wrong type or shape (#408)."""
+    """A localise configuration file is not UTF-8 or holds a value of the wrong type or shape."""
+
+
+def _read_yaml_text(path: Path, error: type[TranslationFileError | LocaliseConfigError]) -> str:
+    """Decode the whole file so the byte offset is relative to its start, even past 8 KiB."""
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise error(f"invalid UTF-8 at byte {exc.start}. Please save the file as UTF-8") from exc
 
 
 def _reads_as(value: object, example: str = "Yes") -> str:
@@ -483,17 +490,16 @@ class TranslationFile:
 
         Raises:
             FileNotFoundError: If file doesn't exist.
-            TranslationFileError: If the file is empty, is not a mapping, or holds a value of
-                the wrong type or shape. Every unreadable entry is named, by its position and
-                IRI, so one run finds them all (#408). It is a ``ValueError``.
+            TranslationFileError: If the file is not UTF-8, is empty, is not a mapping, or holds
+                a value of the wrong type or shape. Every unreadable entry is named, by its
+                position and IRI, so one run finds them all (#408). It is a ``ValueError``.
             LanguageTagError: If ``target_language`` or ``source_language`` cannot be used
                 (#159).
         """
         if not path.exists():
             raise FileNotFoundError(f"Translation file not found: {path}")
 
-        with open(path, encoding="utf-8") as f:
-            data = yaml.safe_load(f)
+        data = yaml.safe_load(_read_yaml_text(path, TranslationFileError))
 
         if data is None:
             raise TranslationFileError(
@@ -652,14 +658,13 @@ class LocaliseConfig:
 
         Raises:
             FileNotFoundError: If the file doesn't exist.
-            LocaliseConfigError: If the file is empty, is not a mapping, or holds a value of the
-                wrong type (#408).
+            LocaliseConfigError: If the file is not UTF-8, is empty, is not a mapping, or holds
+                a value of the wrong type (#408).
         """
         if not path.exists():
             raise FileNotFoundError(f"Config file not found: {path}")
 
-        with open(path, encoding="utf-8") as f:
-            data = yaml.safe_load(f)
+        data = yaml.safe_load(_read_yaml_text(path, LocaliseConfigError))
 
         if data is None:
             raise LocaliseConfigError("the file is empty")
